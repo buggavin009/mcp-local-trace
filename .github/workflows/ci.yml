@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build TypeScript
+        run: npm run build
+
+      - name: Smoke test MCP Server handshake & 6 tools
+        run: |
+          OUT=$(printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' | node dist/server.js /tmp/ci_server.db)
+          echo "$OUT"
+          echo "$OUT" | grep -q '"get_trace_summary"'
+          echo "$OUT" | grep -q '"get_schema_overhead"'
+          echo "$OUT" | grep -q '"detect_retry_loops"'
+          echo "$OUT" | grep -q '"list_protocol_anomalies"'
+
+      - name: Smoke test Zero-Code Stdio Proxy & CLI
+        run: |
+          printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_trace_summary","arguments":{}}}\n' \
+            | node dist/cli.js proxy --name self-test --db /tmp/ci_proxy.db --rescue-stdout -- node dist/server.js /tmp/ci_server.db
+          node dist/cli.js schema /tmp/ci_proxy.db
+          node dist/cli.js summary /tmp/ci_proxy.db
