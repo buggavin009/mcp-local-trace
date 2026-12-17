@@ -1,12 +1,13 @@
 {
   "name": "mcp-local-trace",
-  "version": "0.1.0",
-  "description": "Zero-cloud local SQLite tracer for Model Context Protocol (MCP) servers — catch silent tool timeouts, errors, and token bloat in 3 lines of code.",
+  "version": "0.3.0",
+  "description": "Zero-code stdio proxy, local MCP observability server, and SQLite tracer for catching MCP token bloat, schema drift, stdout pollution, and silent errors.",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
-    "mcp-local-trace": "dist/cli.js"
+    "mcp-local-trace": "dist/cli.js",
+    "mcp-local-trace-server": "dist/server.js"
   },
   "files": [
     "dist",
@@ -15,10 +16,15 @@
   ],
   "scripts": {
     "build": "tsc",
-    "summary": "node dist/cli.js"
+    "start": "node dist/server.js",
+    "proxy": "node dist/cli.js proxy",
+    "watch": "node dist/cli.js watch",
+    "summary": "node dist/cli.js summary"
   },
   "keywords": [
     "mcp",
+    "mcp-server",
+    "mcp-proxy",
     "model-context-protocol",
     "observability",
     "debugging",
